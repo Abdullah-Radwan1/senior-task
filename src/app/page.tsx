@@ -1,9 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen  p-6">
+    <main className="flex flex-col items-center justify-center content-center h-full  p-2">
       <Card className="max-w-2xl w-full shadow-xl border-0">
         <CardHeader>
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-orange-500 to-orange-800 bg-clip-text text-transparent  mb-2">
@@ -27,11 +28,15 @@ export default function Home() {
             <li>Chat with the AI assistant for instant help and analysis.</li>
           </ul>
           <div className="flex gap-4 mt-8">
-            <Button asChild size="lg">
-              <a href="/upload">Get Started</a>
+            <Button
+              asChild
+              className="bg-primary-color text-white hover:bg-orange-700"
+              size="lg"
+            >
+              <Link href="/upload">Get Started</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <a href="/visualization">View Wells</a>
+              <Link href="/visualization">View Wells</Link>
             </Button>
           </div>
         </CardContent>

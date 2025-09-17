@@ -36,7 +36,7 @@ export default function RootLayout({
       <body className="relative min-h-screen flex flex-col  ">
         {/* White glowing circle */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="w-[600px] h-[600px] rounded-full bg-white/20 blur-3xl" />
+          <div className="w-[600px] h-[600px] rounded-full bg-white/10 blur-3xl" />
         </div>
         <ThemeProvider
           attribute="class"

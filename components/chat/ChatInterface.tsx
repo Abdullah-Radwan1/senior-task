@@ -102,7 +102,7 @@ export function ChatInterface() {
   };
 
   return (
-    <Card className="z-40  col-span-5 xl:col-span-1  border-l  shadow-none border-b-0 min-h-[10vh] flex flex-col">
+    <Card className="z-40 xl:mr-0 mr-4  col-span-5 xl:col-span-1  border-l  shadow-none border-b-0 min-h-[10vh] flex flex-col">
       <CardHeader className="flex-shrink-0 shadow-none">
         <h1 className="flex items-center gap-2 text-xl">
           <Bot color="rgb(243 85 0)" className=" h-5 w-5" />
@@ -129,9 +129,9 @@ export function ChatInterface() {
                 )}
 
                 <div
-                  className={`max-w-[80%] rounded-lg p-3 ${
+                  className={`max-w-[80%]  rounded-lg p-3 ${
                     message.type === "user"
-                      ? "bg-primary text-primary-foreground ml-auto"
+                      ? "bg-primary-color text-white ml-auto"
                       : "bg-muted"
                   }`}
                 >
@@ -152,7 +152,7 @@ export function ChatInterface() {
 
                 {message.type === "user" && (
                   <Avatar className="h-8 w-8 flex-shrink-0">
-                    <AvatarFallback className="bg-secondary">
+                    <AvatarFallback className="bg-primary-color">
                       <User className="h-4 w-4" />
                     </AvatarFallback>
                   </Avatar>
@@ -164,7 +164,7 @@ export function ChatInterface() {
               <div className="flex gap-3 justify-start">
                 <Avatar className="h-8 w-8 flex-shrink-0">
                   <AvatarFallback className="rgb(243 85 0)  text-primary-foreground">
-                    <Bot className="h-4 w-4" />
+                    <Bot color="white" className="h-4 w-4" />
                   </AvatarFallback>
                 </Avatar>
                 <div className="bg-muted rounded-lg p-3">

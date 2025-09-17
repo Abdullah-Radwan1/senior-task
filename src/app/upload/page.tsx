@@ -192,11 +192,11 @@ export default function Page() {
           </div>
           {isLoading ? (
             <Image
-              width={100}
-              height={100}
+              width={60}
+              height={60}
               src={"/gears-spinner.svg"}
               alt="loading"
-              className="mx-auto mt-6 opacity-50"
+              className="mx-auto  "
               priority={true}
             />
           ) : wells.length > 0 ? (

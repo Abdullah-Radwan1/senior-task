@@ -17,6 +17,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "./sidebar";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 
 const navigationItems = [
   { title: "Dashboard", url: "/", icon: BarChart3 },
@@ -25,16 +27,19 @@ const navigationItems = [
 ];
 
 // Helper to truncate names
-const truncateName = (name: string, maxLength = 10) => {
+const truncateName = (name: string, maxLength = 25) => {
   if (!name) return "Unnamed Well";
   return name.length > maxLength ? name.slice(0, maxLength) + "..." : name;
 };
 
 export function AppSidebar() {
   const { state } = useSidebar();
+  const [loading, setLoading] = useState(true);
   const collapsed = state === "collapsed";
   const { wells, setSelectedWell, selectedWell } = useWellStore();
-
+  useEffect(() => {
+    setLoading(false);
+  }, [wells]);
   return (
     <Sidebar className={cn(collapsed ? "w-14" : "w-64")}>
       <SidebarHeader>
@@ -67,37 +72,47 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>Wells</SidebarGroupLabel>
           <SidebarGroupContent>
-            {wells.length === 0 && (
+            {wells.length === 0 && !loading && (
               <SidebarFooter>No wells added</SidebarFooter>
             )}
-            <SidebarMenu className="flex flex-col gap-1 max-h-[50vh] overflow-auto">
-              {wells.map((well) => {
-                return (
-                  <SidebarMenuItem key={well.id}>
-                    <SidebarMenuButton
-                      className={cn(
-                        "w-full justify-start cursor-pointer",
-                        selectedWell?.id === well.id
-                          ? "bg-accent text-sidebar-accent-foreground"
-                          : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                      )}
-                      onClick={() => setSelectedWell(well.id)}
-                    >
-                      <Drill color="rgb(243 85 0)" className="h-4 w-4" />
-                      {!collapsed && (
-                        <div className="flex flex-col items-start ml-2">
-                          <span className="font-medium">
-                            {truncateName(well.name)}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {well.depth}m depth
-                          </span>
-                        </div>
-                      )}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
+            <SidebarMenu className="flex flex-col gap-1  ">
+              {loading ? (
+                <Image
+                  width={30}
+                  height={30}
+                  src={"/gears-spinner.svg"}
+                  alt="loading"
+                  priority={true}
+                />
+              ) : (
+                wells.map((well) => {
+                  return (
+                    <SidebarMenuItem key={well.id}>
+                      <SidebarMenuButton
+                        className={cn(
+                          "w-full justify-start cursor-pointer ",
+                          selectedWell?.id === well.id
+                            ? "bg-accent  text-sidebar-accent-foreground"
+                            : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        )}
+                        onClick={() => setSelectedWell(well.id)}
+                      >
+                        <Drill color="rgb(243 85 0)" className="h-4 w-4" />
+                        {!collapsed && (
+                          <div className="flex flex-col items-start p-4 ">
+                            <h6 className="font-medium">
+                              {truncateName(well.name)}
+                            </h6>
+                            <h6 className="text-xs text-muted-foreground">
+                              {well.depth}m depth
+                            </h6>
+                          </div>
+                        )}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

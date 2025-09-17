@@ -23,7 +23,7 @@ export default function WellPlotPage() {
   const grValues = selectedWell.data.map((d) => d.gr);
   const xValues = selectedWell.data.map((_, i) => i); // index for vertical heartbeat line
   return (
-    <div className="p-8  min-h-screen space-y-6">
+    <div className="p-8   min-h-screen space-y-6">
       <h1 className="text-2xl font-bold">{selectedWell.name}</h1>
       <p>{selectedWell.depth} Depth</p>
       {/* Plotly Subplots */}
