@@ -5,6 +5,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/ui/AppSidebar";
 import { Toaster } from "sonner";
 import { ChatInterface } from "@/components/chat/ChatInterface";
+import { ThemeProvider } from "@/lib/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,23 +31,35 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      suppressHydrationWarning={true}
     >
-      <body className="min-h-screen flex flex-col bg-gradient-to-br from-blue-50 to-white">
-        <SidebarProvider className="relative flex-1">
-          {/* Sidebar lives here but overlays instead of taking space */}
-          <AppSidebar />
-          <SidebarTrigger />
+      <body className="relative min-h-screen flex flex-col  ">
+        {/* White glowing circle */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="w-[600px] h-[600px] rounded-full bg-white/20 blur-3xl" />
+        </div>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <SidebarProvider className="relative flex-1">
+            {/* Sidebar lives here but overlays instead of taking space */}
+            <AppSidebar />
+            <SidebarTrigger />
 
-          {/* Main content */}
-          <main className="flex-1 grid grid-cols-5 gap-4 ">
-            <div className=" col-span-5 xl:col-span-4 w-full">{children}</div>
-            <ChatInterface />
-          </main>
+            {/* Main content */}
+            <main className="flex-1 grid grid-cols-5 gap-4 ">
+              <div className=" col-span-5 xl:col-span-4 w-full">{children}</div>
+              <ChatInterface />
+            </main>
 
-          {/* Footer bar with trigger */}
-        </SidebarProvider>
+            {/* Footer bar with trigger */}
+          </SidebarProvider>
 
-        <Toaster />
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

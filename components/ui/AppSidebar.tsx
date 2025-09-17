@@ -53,7 +53,7 @@ export function AppSidebar() {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <Link href={item.url} className="flex items-center gap-2">
-                      <item.icon color="red" className="h-4 w-4" />
+                      <item.icon color="rgb(243 85 0)" className="h-4 w-4" />
                       {!collapsed && <span>{item.title}</span>}
                     </Link>
                   </SidebarMenuButton>
@@ -83,7 +83,7 @@ export function AppSidebar() {
                       )}
                       onClick={() => setSelectedWell(well.id)}
                     >
-                      <Drill color="brown" className="h-4 w-4" />
+                      <Drill color="rgb(243 85 0)" className="h-4 w-4" />
                       {!collapsed && (
                         <div className="flex flex-col items-start ml-2">
                           <span className="font-medium">

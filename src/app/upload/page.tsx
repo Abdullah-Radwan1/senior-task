@@ -1,5 +1,5 @@
 "use client";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Upload, FileText, CheckCircle, AlertCircle, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,16 @@ import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import { useWellStore } from "@/hooks/zustand_store";
 import { formatFileSize } from "@/lib/utils";
+import Image from "next/image";
 export default function Page() {
   const [isDragOver, setIsDragOver] = useState(false);
   const { wells, addWell, removeWell } = useWellStore();
+  const [isLoading, setIsLoading] = useState(true);
 
+  useEffect(() => {
+    // When the page first mounts, turn off loading
+    setIsLoading(false);
+  }, []);
   const processExcelFile = useCallback((file: File): Promise<any[]> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -37,18 +43,17 @@ export default function Page() {
   const uploadFile = useCallback(
     async (file: File) => {
       const baseName = file.name.replace(/\.[^/.]+$/, "");
-      // 🔎 Prevent duplicates
+      // Prevent duplicates
       if (wells.find((w) => w.name === baseName)) {
         toast.error(`File "${file.name}" is already uploaded.`);
         return;
       }
 
       try {
-        // ✅ Parse Excel into structured rows
+        // Parse Excel into structured rows
         const rawData = await processExcelFile(file);
 
         const parsedData = rawData.map((row: any) => {
-          // Depth: clean, remove non-numeric except dot and minus
           let depthRaw = row.Depth;
           if (depthRaw == null) depthRaw = "0";
           const depthCleaned =
@@ -57,7 +62,6 @@ export default function Page() {
               : String(depthRaw);
           const depth = depthCleaned ? Math.round(Number(depthCleaned)) : 0;
 
-          // DT and GR: similar cleaning
           const dtRaw = row.DT ?? 0;
           const dtCleaned =
             typeof dtRaw === "string"
@@ -80,9 +84,8 @@ export default function Page() {
           };
         });
 
-        // ✅ Add parsed data to Zustand store (persisted)
+        // Add parsed data to Zustand store (persisted)
         addWell(baseName, file.size, parsedData);
-
         toast.success(`"${file.name}" uploaded successfully!`);
       } catch (error) {
         toast.error(
@@ -96,8 +99,9 @@ export default function Page() {
   );
 
   const handleDrop = useCallback(
-    (e: React.DragEvent) => {
+    async (e: React.DragEvent) => {
       e.preventDefault();
+      setIsDragOver(false);
       const droppedFiles = Array.from(e.dataTransfer.files);
       const excelFiles = droppedFiles.filter(
         (file) => file.name.endsWith(".xlsx") || file.name.endsWith(".xls")
@@ -108,16 +112,31 @@ export default function Page() {
         return;
       }
 
-      excelFiles.forEach(uploadFile);
+      setIsLoading(true);
+      try {
+        await Promise.all(excelFiles.map(uploadFile));
+      } finally {
+        setIsLoading(false);
+      }
     },
     [uploadFile]
   );
 
   const handleFileInput = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
       const selectedFiles = Array.from(e.target.files || []);
-      selectedFiles.forEach(uploadFile);
-      e.target.value = ""; // Reset input
+      if (selectedFiles.length === 0) {
+        e.target.value = "";
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        await Promise.all(selectedFiles.map(uploadFile));
+      } finally {
+        setIsLoading(false);
+        e.target.value = ""; // Reset input after uploads finish
+      }
     },
     [uploadFile]
   );
@@ -171,8 +190,16 @@ export default function Page() {
               </label>
             </Button>
           </div>
-
-          {wells.length > 0 && (
+          {isLoading ? (
+            <Image
+              width={100}
+              height={100}
+              src={"/gears-spinner.svg"}
+              alt="loading"
+              className="mx-auto mt-6 opacity-50"
+              priority={true}
+            />
+          ) : wells.length > 0 ? (
             <div className="mt-6 space-y-4">
               <h4 className="font-medium">Uploaded Files</h4>
               {wells.map((file) => (
@@ -229,6 +256,10 @@ export default function Page() {
                 </div>
               ))}
             </div>
+          ) : (
+            <p className="mt-6 text-center text-muted-foreground">
+              No files uploaded yet.
+            </p>
           )}
         </CardContent>
       </Card>

@@ -4,20 +4,20 @@ import { Button } from "@/components/ui/button";
 export default function Home() {
   return (
     <main className="flex flex-col items-center justify-center min-h-screen  p-6">
-      <Card className="max-w-2xl w-full shadow-xl border-0 bg-white/90">
+      <Card className="max-w-2xl w-full shadow-xl border-0">
         <CardHeader>
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-orange-500 to-orange-800 bg-clip-text text-transparent  mb-2">
             Welcome to Drill AI Intelligence
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-lg text-gray-700 mb-6">
+          <p className="text-lg  mb-6">
             This platform empowers you to upload, visualize, and analyze well
             data with the help of AI. Effortlessly manage your well files,
             explore interactive dashboards, and chat with our AI assistant for
             insights and support.
           </p>
-          <ul className="list-disc pl-6 text-gray-700 mb-6 space-y-2">
+          <ul className="list-disc pl-6  mb-6 space-y-2">
             <li>
               Upload Excel files containing well data (depth, rock composition,
               DT, GR, and more).

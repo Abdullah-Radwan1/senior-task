@@ -105,7 +105,7 @@ export function ChatInterface() {
     <Card className="z-40  col-span-5 xl:col-span-1  border-l  shadow-none border-b-0 min-h-[10vh] flex flex-col">
       <CardHeader className="flex-shrink-0 shadow-none">
         <h1 className="flex items-center gap-2 text-xl">
-          <Bot color="red" className=" h-5 w-5" />
+          <Bot color="rgb(243 85 0)" className=" h-5 w-5" />
           Well Data Assistant
         </h1>
       </CardHeader>
@@ -122,7 +122,7 @@ export function ChatInterface() {
               >
                 {message.type === "assistant" && (
                   <Avatar className="h-6 w-6 flex-shrink-0">
-                    <AvatarFallback className="bg-orange-600  ">
+                    <AvatarFallback className="rgb(243 85 0)  ">
                       <Bot className=" h-6 w-6 text-white p-1" />
                     </AvatarFallback>
                   </Avatar>
@@ -163,7 +163,7 @@ export function ChatInterface() {
             {isLoading && (
               <div className="flex gap-3 justify-start">
                 <Avatar className="h-8 w-8 flex-shrink-0">
-                  <AvatarFallback className="bg-orange-600  text-primary-foreground">
+                  <AvatarFallback className="rgb(243 85 0)  text-primary-foreground">
                     <Bot className="h-4 w-4" />
                   </AvatarFallback>
                 </Avatar>
