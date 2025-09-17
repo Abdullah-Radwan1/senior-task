@@ -31,7 +31,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="min-h-screen flex flex-col">
+      <body className="min-h-screen flex flex-col bg-gradient-to-br from-blue-50 to-white">
         <SidebarProvider className="relative flex-1">
           {/* Sidebar lives here but overlays instead of taking space */}
           <AppSidebar />

@@ -1,16 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import {
-  Drill,
-  FileText,
-  Upload,
-  MessageSquare,
-  BarChart3,
-} from "lucide-react";
+import { Drill, FileText, Upload, BarChart3 } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { useWellStore } from "@/hooks/zustand_store";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -20,17 +17,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "./sidebar";
-import { cn } from "@/lib/utils";
-import type { Well as WellType } from "@/src/types/well";
-import Link from "next/link";
-
-// Mock data for wells
-const mockWells: WellType[] = [
-  { id: "1", name: "Well Alpha", depth: 2500, location: "North Field" },
-  { id: "2", name: "Well Beta", depth: 3200, location: "East Field" },
-  { id: "3", name: "Well Gamma", depth: 1800, location: "South Field" },
-  { id: "4", name: "Well Delta", depth: 4100, location: "West Field" },
-];
 
 const navigationItems = [
   { title: "Dashboard", url: "/", icon: BarChart3 },
@@ -38,16 +24,25 @@ const navigationItems = [
   { title: "Data Visualization", url: "/visualization", icon: FileText },
 ];
 
+// Helper to truncate names
+const truncateName = (name: string, maxLength = 10) => {
+  if (!name) return "Unnamed Well";
+  return name.length > maxLength ? name.slice(0, maxLength) + "..." : name;
+};
+
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
-  const [selectedWell, setSelectedWell] = useState<string | null>(null);
+  const { wells, setSelectedWell, selectedWell } = useWellStore();
 
   return (
     <Sidebar className={cn(collapsed ? "w-14" : "w-64")}>
       <SidebarHeader>
-        <h1 className="text-lg font-semibold">Drill AI Inteligence</h1>
+        <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-orange-500 bg-clip-text text-transparent">
+          Drill AI Intelligence
+        </h1>
       </SidebarHeader>
+
       <SidebarContent>
         {/* Navigation */}
         <SidebarGroup>
@@ -57,8 +52,8 @@ export function AppSidebar() {
               {navigationItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <Link href={item.url}>
-                      <item.icon className="h-4 w-4" />
+                    <Link href={item.url} className="flex items-center gap-2">
+                      <item.icon color="red" className="h-4 w-4" />
                       {!collapsed && <span>{item.title}</span>}
                     </Link>
                   </SidebarMenuButton>
@@ -72,30 +67,37 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>Wells</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
-              {mockWells.map((well) => (
-                <SidebarMenuItem key={well.id}>
-                  <SidebarMenuButton
-                    className={cn(
-                      "w-full justify-start cursor-pointer",
-                      selectedWell === well.id
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                        : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                    )}
-                    onClick={() => setSelectedWell(well.id)}
-                  >
-                    <Drill className="h-4 w-4" />
-                    {!collapsed && (
-                      <div className="flex flex-col items-start">
-                        <span className="font-medium">{well.name}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {well.depth}m depth
-                        </span>
-                      </div>
-                    )}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+            {wells.length === 0 && (
+              <SidebarFooter>No wells added</SidebarFooter>
+            )}
+            <SidebarMenu className="flex flex-col gap-1 max-h-[50vh] overflow-auto">
+              {wells.map((well) => {
+                return (
+                  <SidebarMenuItem key={well.id}>
+                    <SidebarMenuButton
+                      className={cn(
+                        "w-full justify-start cursor-pointer",
+                        selectedWell?.id === well.id
+                          ? "bg-accent text-sidebar-accent-foreground"
+                          : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                      )}
+                      onClick={() => setSelectedWell(well.id)}
+                    >
+                      <Drill color="brown" className="h-4 w-4" />
+                      {!collapsed && (
+                        <div className="flex flex-col items-start ml-2">
+                          <span className="font-medium">
+                            {truncateName(well.name)}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {well.depth}m depth
+                          </span>
+                        </div>
+                      )}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
