@@ -81,7 +81,7 @@ export function ChatInterface() {
         {
           id: (Date.now() + 2).toString(),
           type: "assistant",
-          content: "⚠️ Sorry, something went wrong with the AI response.",
+          content: `⚠️ Sorry, something went wrong with the AI response.,${err}`,
           timestamp: new Date(),
         },
       ]);
@@ -102,7 +102,7 @@ export function ChatInterface() {
   };
 
   return (
-    <Card className="z-40 xl:mr-0 mr-4  col-span-5 xl:col-span-1  border-l  shadow-none border-b-0 min-h-[10vh] flex flex-col">
+    <Card className="z-40 xl:mr-0 mr-4   col-span-5 xl:col-span-1  border-l  shadow-none border-b-0 min-h-[10vh] flex flex-col">
       <CardHeader className="flex-shrink-0 shadow-none">
         <h1 className="flex items-center gap-2 text-xl">
           <Bot color="rgb(243 85 0)" className=" h-5 w-5" />
@@ -146,7 +146,9 @@ export function ChatInterface() {
                         : "text-muted-foreground"
                     }`}
                   >
-                    {formatTime(message.timestamp)}
+                    <span className={"text-white/70"}>
+                      {formatTime(message.timestamp)}
+                    </span>
                   </p>
                 </div>
 

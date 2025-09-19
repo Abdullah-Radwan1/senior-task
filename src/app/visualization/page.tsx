@@ -1,4 +1,4 @@
-import WellPlotPage from "@/components/WellChart";
+import WellPlotPage from "@/components/wellchart/WellChart";
 import React from "react";
 
 const page = () => {

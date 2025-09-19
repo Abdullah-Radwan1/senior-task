@@ -11,6 +11,9 @@ import { toast } from "sonner";
 import { useWellStore } from "@/hooks/zustand_store";
 import { formatFileSize } from "@/lib/utils";
 import Image from "next/image";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Well } from "@/types/well";
 export default function Page() {
   const [isDragOver, setIsDragOver] = useState(false);
   const { wells, addWell, removeWell } = useWellStore();
@@ -20,25 +23,28 @@ export default function Page() {
     // When the page first mounts, turn off loading
     setIsLoading(false);
   }, []);
-  const processExcelFile = useCallback((file: File): Promise<any[]> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = new Uint8Array(e.target?.result as ArrayBuffer);
-          const workbook = XLSX.read(data, { type: "array" });
-          const sheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[sheetName];
-          const jsonData = XLSX.utils.sheet_to_json(worksheet);
-          resolve(jsonData);
-        } catch (error) {
-          reject(error);
-        }
-      };
-      reader.onerror = () => reject(new Error("Failed to read file"));
-      reader.readAsArrayBuffer(file);
-    });
-  }, []);
+  const processExcelFile = useCallback(
+    (file: File): Promise<Well[] | unknown> => {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target?.result as ArrayBuffer);
+            const workbook = XLSX.read(data, { type: "array" });
+            const sheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheetName];
+            const jsonData = XLSX.utils.sheet_to_json(worksheet);
+            resolve(jsonData);
+          } catch (error) {
+            reject(error);
+          }
+        };
+        reader.onerror = () => reject(new Error("Failed to read file"));
+        reader.readAsArrayBuffer(file);
+      });
+    },
+    []
+  );
 
   const uploadFile = useCallback(
     async (file: File) => {
@@ -52,8 +58,10 @@ export default function Page() {
       try {
         // Parse Excel into structured rows
         const rawData = await processExcelFile(file);
-
-        const parsedData = rawData.map((row: any) => {
+        if (rawData === undefined || !Array.isArray(rawData)) {
+          throw new Error("Parsed data is empty or invalid.");
+        }
+        const parsedData = rawData.map((row) => {
           let depthRaw = row.Depth;
           if (depthRaw == null) depthRaw = "0";
           const depthCleaned =
@@ -150,7 +158,7 @@ export default function Page() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 mt-5 animate-slide-up-fade">
       <Card>
         <CardHeader>
           <CardTitle>Upload Well Data Files</CardTitle>
@@ -178,16 +186,16 @@ export default function Page() {
               and GR data
             </p>
             <Button asChild>
-              <label className="cursor-pointer">
+              <Label className="cursor-pointer bg-primary-color text-white hover:bg-orange-700">
                 Browse Files
-                <input
+                <Input
                   type="file"
                   className="hidden"
                   accept=".xlsx,.xls"
                   multiple
                   onChange={handleFileInput}
                 />
-              </label>
+              </Label>
             </Button>
           </div>
           {isLoading ? (

@@ -6,6 +6,21 @@
 @theme {
   --color-primary-color: #dc4d01;
 }
+/* Slide up + fade in animation */
+@keyframes slide-up-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-slide-up-fade {
+  animation: slide-up-fade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -6,7 +6,7 @@ import { AppSidebar } from "@/components/ui/AppSidebar";
 import { Toaster } from "sonner";
 import { ChatInterface } from "@/components/chat/ChatInterface";
 import { ThemeProvider } from "@/lib/theme-provider";
-
+import NextTopLoader from "nextjs-toploader";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -34,6 +34,7 @@ export default function RootLayout({
       suppressHydrationWarning={true}
     >
       <body className="relative min-h-screen flex flex-col  ">
+        <NextTopLoader color="#dc4d01" />
         {/* White glowing circle */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="w-[600px] h-[600px] rounded-full bg-white/10 blur-3xl" />

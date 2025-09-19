@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="flex flex-col items-center justify-center content-center h-full  p-2">
+    <main className="animate-slide-up-fade flex flex-col items-center justify-center content-center h-full  p-2">
       <Card className="max-w-2xl w-full shadow-xl border-0">
         <CardHeader>
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-orange-500 to-orange-800 bg-clip-text text-transparent  mb-2">
