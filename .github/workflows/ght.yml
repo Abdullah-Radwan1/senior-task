@@ -22,9 +22,3 @@ jobs:
         run: |
           mkdir zip
           zip -r zip/build-output.zip dist/
-
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v3
-        with:
-          name: build-output
-          path: zip/build-output.zip
