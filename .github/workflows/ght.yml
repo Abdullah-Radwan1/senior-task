@@ -1,7 +1,9 @@
-name: Create a Docer image # Name of your workflow
+name: Create a Docker image # Name of your workflow
 
-on: [push]:
-  branches: - main  # Trigger on any push event
+on:
+  push:
+    branches:
+      - main # Trigger on push to main
 
 jobs:
   build:
@@ -9,8 +11,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-
 
       - name: Run build script
         run: |

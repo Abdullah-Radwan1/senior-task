@@ -3,27 +3,72 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { nanoid } from "nanoid";
 import { Well } from "@/types/well";
 
+// Helper: get last valid depth from parsed rows
+function getLastValidDepth(rows: any[]): number {
+  if (!Array.isArray(rows) || rows.length === 0) return 0;
+
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i];
+    let raw = row.Depth ?? row.depth ?? row["Depth(m)"] ?? row["Depth (m)"];
+    if (raw == null || String(raw).trim() === "") continue;
+
+    const cleaned =
+      typeof raw === "string"
+        ? raw.replace(/[^\d.-]/g, "").trim()
+        : String(raw);
+    const num = cleaned ? Number(cleaned) : NaN;
+    if (Number.isFinite(num)) return Math.round(num);
+  }
+
+  return 0;
+}
+
 type WellStore = {
   wells: Well[];
-  selectedWell: Well | null; // ✅ added
+  selectedWell: Well | null;
   addWell: (fileName: string, size: number, parsedData: any[]) => void;
   removeWell: (id: string) => void;
-  setSelectedWell: (id: string) => void; // ✅ added
-  clearSelectedWell: () => void; // ✅ added
+  setSelectedWell: (id: string) => void;
+  clearSelectedWell: () => void;
 };
 
 export const useWellStore = create<WellStore>()(
   persist(
     (set, get) => ({
       wells: [],
-      selectedWell: null, // ✅ initial state
+      selectedWell: null,
 
       addWell: (fileName, size, parsedData) => {
+        let lastDepth = 0;
+
+        if (Array.isArray(parsedData) && parsedData.length > 0) {
+          const lastRow = parsedData[parsedData.length - 1];
+
+          // 🔑 Find the depth column key (case-insensitive)
+          const depthKey = Object.keys(lastRow).find(
+            (k) => k.toLowerCase().trim() === "depth"
+          );
+
+          if (depthKey) {
+            const raw = lastRow[depthKey];
+            if (raw != null) {
+              const cleaned =
+                typeof raw === "string"
+                  ? raw.replace(/[^\d.-]/g, "").trim()
+                  : String(raw);
+              const num = cleaned ? Number(cleaned) : NaN;
+              if (Number.isFinite(num)) {
+                lastDepth = Math.round(num);
+              }
+            }
+          }
+        }
+
         const newWell = {
           id: nanoid(),
           size,
           name: fileName.replace(/\.[^/.]+$/, ""),
-          depth: Math.floor(Math.random() * 5000) + 1000,
+          depth: lastDepth, // ✅ always last depth value
           data: parsedData,
         };
 
@@ -35,31 +80,21 @@ export const useWellStore = create<WellStore>()(
       removeWell: (idOrName) =>
         set((state) => {
           const clean = idOrName.replace(/\.[^/.]+$/, "");
-          // Remove file extension if passed a filename (e.g. "file.xlsx" -> "file")
-
           const byId = state.wells.some((w) => w.id === idOrName);
-          // Check if the argument matches a well's id (true if it's an id, false if it's a name)
 
           const newWells = byId
             ? state.wells.filter((w) => w.id !== idOrName)
             : state.wells.filter((w) => w.name !== clean);
-          // If argument is an id -> remove by id
-          // If argument is a name -> remove by name (extension stripped)
 
           const selected = state.selectedWell;
-          // Store the current selected well
-
           const newSelected =
             selected &&
             ((byId && selected.id === idOrName) ||
               (!byId && selected.name === clean))
               ? null
               : selected;
-          // If the removed well was the selected one -> clear selection (set to null)
-          // Otherwise -> keep the same selected well
 
           return { wells: newWells, selectedWell: newSelected };
-          // Return the updated state with wells and the updated selectedWell
         }),
 
       setSelectedWell: (id) => {

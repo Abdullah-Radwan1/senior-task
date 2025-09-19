@@ -61,23 +61,30 @@ export default function Page() {
         if (rawData === undefined || !Array.isArray(rawData)) {
           throw new Error("Parsed data is empty or invalid.");
         }
+
         const parsedData = rawData.map((row) => {
-          let depthRaw = row.Depth;
+          // 🔑 Find the depth column dynamically (case-insensitive)
+          const depthKey = Object.keys(row).find(
+            (k) => k.toLowerCase().trim() === "depth"
+          );
+
+          let depthRaw = depthKey ? row[depthKey] : null;
           if (depthRaw == null) depthRaw = "0";
+
           const depthCleaned =
             typeof depthRaw === "string"
               ? depthRaw.replace(/[^\d.-]/g, "").trim()
               : String(depthRaw);
           const depth = depthCleaned ? Math.round(Number(depthCleaned)) : 0;
 
-          const dtRaw = row.DT ?? 0;
+          const dtRaw = row.DT ?? row.dt ?? 0;
           const dtCleaned =
             typeof dtRaw === "string"
               ? dtRaw.replace(/[^\d.-]/g, "").trim()
               : String(dtRaw);
           const dt = dtCleaned ? Number(dtCleaned) : 0;
 
-          const grRaw = row.GR ?? 0;
+          const grRaw = row.GR ?? row.gr ?? 0;
           const grCleaned =
             typeof grRaw === "string"
               ? grRaw.replace(/[^\d.-]/g, "").trim()
@@ -86,11 +93,20 @@ export default function Page() {
 
           return {
             depth,
-            rockComposition: row.RockComposition || "Unknown",
+            rockComposition:
+              row.RockComposition || row.rockcomposition || "Unknown",
             dt,
             gr,
           };
         });
+
+        // ✅ Get last depth value
+        const lastRow = parsedData[parsedData.length - 1];
+        const lastDepth = lastRow?.depth ?? 0;
+        console.log("📏 Last depth value:", lastDepth);
+
+        // You can store it in Zustand if needed
+        // setDepth(lastDepth); // <- depends on your store design
 
         // Add parsed data to Zustand store (persisted)
         addWell(baseName, file.size, parsedData);
