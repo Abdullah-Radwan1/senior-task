@@ -146,7 +146,7 @@ export function ChatInterface() {
                         : "text-muted-foreground"
                     }`}
                   >
-                    <span className={"text-white/70"}>
+                    <span suppressHydrationWarning className={"text-white/70"}>
                       {formatTime(message.timestamp)}
                     </span>
                   </p>

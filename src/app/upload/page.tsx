@@ -14,6 +14,8 @@ import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Well } from "@/types/well";
+import { uploadFileToSupabase } from "@/lib/upload";
+
 export default function Page() {
   const [isDragOver, setIsDragOver] = useState(false);
   const { wells, addWell, removeWell } = useWellStore();
@@ -100,16 +102,12 @@ export default function Page() {
           };
         });
 
-        // ✅ Get last depth value
-        const lastRow = parsedData[parsedData.length - 1];
-        const lastDepth = lastRow?.depth ?? 0;
-        console.log("📏 Last depth value:", lastDepth);
-
         // You can store it in Zustand if needed
         // setDepth(lastDepth); // <- depends on your store design
 
         // Add parsed data to Zustand store (persisted)
         addWell(baseName, file.size, parsedData);
+        await uploadFileToSupabase(file);
         toast.success(`"${file.name}" uploaded successfully!`);
       } catch (error) {
         toast.error(
