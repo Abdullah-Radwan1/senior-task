@@ -32,6 +32,8 @@
 - **Lucide React** - Icons
 - **Sonner** - Toast notifications
 
+### Demo video : https://drive.google.com/file/d/1h0S1OqKKpD46nUFFyEsSXJDJ86IoP0Dq/view?usp=drive_link
+
 ## Getting Started
 
 ```bash
